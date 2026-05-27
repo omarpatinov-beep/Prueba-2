@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master en Atención al Cliente</title>
+    <style>
+        :root {
+            --primary: #2C3E50;
+            --secondary: #34495E;
+            --accent: #3498DB;
+            --success: #27AE60;
+            --danger: #E74C3C;
+            --background: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --text: #333333;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .game-container {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 700px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animación del supervisor */
+        .supervisor {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 15px;
+            animation: watch 4s infinite ease-in-out;
+            display: inline-block;
+            width: 100%;
+        }
+
+        @keyframes watch {
+            0%, 100% { transform: translateX(0) scale(1); }
+            25% { transform: translateX(-10px) scale(1.1); }
+            75% { transform: translateX(10px) scale(1.1); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #EEE;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            margin: 0;
+            color: var(--primary);
+            font-size: 1.8rem;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-weight: bold;
+            color: var(--accent);
+        }
+
+        .question-container {
+            display: none;
+        }
+
+        .question-container.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .situation {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 8px;
+            padding: 15px 20px;
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--text);
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent);
+            background-color: #F1F9FF;
+            transform: translateX(5px);
+        }
+
+        /* Modal de Feedback */
+        .feedback-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(255,255,255,0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .feedback-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .feedback-msg {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+
+        .next-btn, .restart-btn, .start-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .next-btn:hover, .restart-btn:hover, .start-btn:hover {
+            background-color: var(--accent);
+        }
+
+        /* Pantallas de inicio y fin */
+        .screen {
+            text-align: center;
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .result-score {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="screen active">
+            <div class="supervisor">👁️‍🗨️</div>
+            <div class="header">
+                <h1>Master en Atención al Cliente</h1>
+                <p>El supervisor te está observando...</p>
+            </div>
+            <p style="margin-bottom: 30px; font-size: 1.1rem; line-height: 1.5;">
+                Enfréntate a 10 situaciones reales. 3 de ellas son dilemas complejos que pondrán a prueba tu profesionalismo.<br>
+                <strong>Meta:</strong> Lograr al menos 120 puntos (80%). Cada acierto vale 15 puntos.
+            </p>
+            <button class="start-btn" onclick="startGame()">Comenzar Turno 🚀</button>
+        </div>
+
+        <!-- Contenedor del Juego -->
+        <div id="game-screen" class="screen">
+            <div class="supervisor">👁️‍🗨️</div>
+            <div class="header">
+                <h1>Evaluación en Curso</h1>
+                <div class="stats">
+                    <span id="progress">Situación 1/10</span>
+                    <span id="score-display">Puntos: 0</span>
+                </div>
+            </div>
+            
+            <div id="question-area">
+                <!-- Las preguntas se inyectan aquí -->
+            </div>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div id="end-screen" class="screen">
+            <div id="end-content"></div>
+            <button class="restart-btn" onclick="location.reload()" style="margin-top: 20px;">Jugar de Nuevo 🔄</button>
+        </div>
+
+        <!-- Modal de Feedback -->
+        <div id="feedback-modal" class="feedback-overlay">
+            <div id="feedback-text" class="feedback-msg"></div>
+            <button class="next-btn" onclick="nextQuestion()">Continuar</button>
+        </div>
+
+    </div>
+
+    <script>
+        const questions = [
+            // Situaciones Estándar
+            {
+                situation: "Un cliente llega muy molesto porque su pedido tiene 2 días de retraso. Alza la voz frente a otros clientes.",
+                options: [
+                    { text: "Pedirle amablemente que se calme porque está asustando a los demás clientes.", correct: false },
+                    { text: "Escucharlo activamente, disculparte por el retraso y ofrecerle una solución inmediata alejándolo del área concurrida.", correct: true },
+                    { text: "Decirle que el problema es de la empresa de envíos y que tú no tienes la culpa.", correct: false }
+                ]
+            },
+            {
+                situation: "Un cliente te pide un descuento que ya expiró ayer. El sistema no te permite aplicarlo automáticamente.",
+                options: [
+                    { text: "Decirle que es imposible y que debió venir ayer.", correct: false },
+                    { text: "Hacer el descuento de tu propio bolsillo para no perder la venta.", correct: false },
+                    { text: "Explicar con empatía que la promoción terminó, pero ofrecerle una alternativa de valor (como envío gratis o un pequeño obsequio si aplica).", correct: true }
+                ]
+            },
+            // Dilema Ambiguo 1 (Enfoque: Políticas vs Rentabilidad a Largo Plazo)
+            {
+                situation: "DILEMA: Un cliente muy leal quiere devolver un producto usado, lo cual va contra las reglas. Si le dices que no, lo perderás para siempre. Si aceptas, la empresa pierde dinero hoy.",
+                options: [
+                    { text: "Negar la devolución citando estrictamente las políticas, ya que las reglas están para cumplirse sin excepciones.", correct: false },
+                    { text: "Aceptar la devolución en silencio para evitar problemas, ocultando el estado del producto al almacén.", correct: false },
+                    { text: "Escalar la situación a un supervisor explicando el valor del cliente a largo plazo para buscar una excepción autorizada o crédito parcial.", correct: true }
+                ]
+            },
+            // Situaciones Estándar
+            {
+                situation: "El cliente no entiende cómo usar la plataforma digital de tu empresa y se frustra rápidamente.",
+                options: [
+                    { text: "Enviarle el manual de usuario en PDF de 50 páginas para que lo lea.", correct: false },
+                    { text: "Guiarlo paso a paso con paciencia, haciendo preguntas de confirmación para asegurar que comprende.", correct: true },
+                    { text: "Decirle que el sistema es muy fácil y que solo debe prestar más atención.", correct: false }
+                ]
+            },
+            {
+                situation: "Atiendes a un cliente que se está quejando de la mala atención que recibió de un compañero tuyo en el turno anterior.",
+                options: [
+                    { text: "Disculparte por la experiencia en nombre de la empresa y enfocarte en resolver su problema actual de forma excepcional.", correct: true },
+                    { text: "Estar de acuerdo con él y criticar a tu compañero para generar empatía.", correct: false },
+                    { text: "Defender a tu compañero diciendo que seguramente tuvo un mal día.", correct: false }
+                ]
+            },
+            // Dilema Ambiguo 2 (Enfoque: Inteligencia Emocional y Límites)
+            {
+                situation: "DILEMA: Un cliente 'VIP' que gasta mucho dinero en la empresa te está insultando personalmente por un error menor.",
+                options: [
+                    { text: "Soportar los insultos en silencio porque es un cliente VIP y 'el cliente siempre tiene la razón'.", correct: false },
+                    { text: "Mantener la calma, pedirle con firmeza y respeto que mantenga un trato profesional para poder ayudarle a resolver el problema.", correct: true },
+                    { text: "Responderle con el mismo tono agresivo para establecer respeto inmediato.", correct: false }
+                ]
+            },
+            // Situaciones Estándar
+            {
+                situation: "Un cliente reporta que un servicio que compró no funciona, pero no tiene su número de recibo o confirmación.",
+                options: [
+                    { text: "Rechazar el soporte inmediatamente porque sin recibo no hay sistema.", correct: false },
+                    { text: "Pedirle datos alternativos (correo, teléfono, nombre completo) para rastrear la compra en el sistema de forma proactiva.", correct: true },
+                    { text: "Darle el servicio gratis de todas formas para que no se enoje.", correct: false }
+                ]
+            },
+            {
+                situation: "Hay una fila muy larga y notas que los clientes están empezando a impacientarse.",
+                options: [
+                    { text: "Hacer contacto visual, saludar a la fila y avisar amablemente que pronto serán atendidos, mientras agilizas tu proceso.", correct: true },
+                    { text: "Ignorar la fila y trabajar más lento para no estresarte.", correct: false },
+                    { text: "Gritarle a los clientes que dejen de quejarse porque estás haciendo tu mejor esfuerzo.", correct: false }
+                ]
+            },
+            // Dilema Ambiguo 3 (Enfoque: Transparencia y Ética)
+            {
+                situation: "DILEMA: Descubres que por un error del sistema, la empresa le ha cobrado una pequeña comisión extra a un cliente durante meses. El cliente no se ha dado cuenta.",
+                options: [
+                    { text: "No decir nada. Si el cliente no se queja, no hay problema y proteges a la empresa.", correct: false },
+                    { text: "Informar al cliente de forma transparente sobre el error, pedir disculpas y procesar el reembolso del dinero cobrado injustamente.", correct: true },
+                    { text: "Arreglar el error en el sistema para el futuro, pero no devolver el dinero pasado para no llamar la atención.", correct: false }
+                ]
+            },
+            // Situaciones Estándar
+            {
+                situation: "Al finalizar, el cliente te felicita efusivamente por tu excelente servicio.",
+                options: [
+                    { text: "Agradecerle e invitarlo a dejar una reseña positiva en los canales oficiales de la empresa.", correct: true },
+                    { text: "Decirle que solo estás haciendo tu trabajo y no es para tanto.", correct: false },
+                    { text: "Pedirle una propina ya que la atención fue tan buena.", correct: false }
+                ]
+            }
+        ];
+
+        const failMessages = [
+            "¡Auch! ☹️ Casi pierdes un cliente para siempre.",
+            "¡Cuidado! 😡 Tu respuesta fue casi un despido justificado.",
+            "¡Ups! 😬 El supervisor está tomando nota de esto...",
+            "¡Terrible! 🤦‍♂️ El cliente acaba de irse con la competencia.",
+            "¡Alerta roja! 🚨 Así no se construye fidelidad."
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        const maxScore = 150;
+        const passScore = 120;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.remove('active');
+            document.getElementById('game-screen').classList.add('active');
+            
+            // Mezclar preguntas aleatoriamente (opcional, aquí las dejamos en orden para asegurar que los dilemas fluyan bien)
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('progress').innerText = `Situación ${currentQuestion + 1}/10`;
+            document.getElementById('score-display').innerText = `Puntos: ${score}`;
+
+            let optionsHtml = '';
+            // Mezclar opciones para que la correcta no esté siempre en la misma posición
+            let shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+
+            shuffledOptions.forEach(opt => {
+                // Convertimos el booleano a string para pasarlo en la función
+                optionsHtml += `<button class="option-btn" onclick="checkAnswer(${opt.correct})">${opt.text}</button>`;
+            });
+
+            document.getElementById('question-area').innerHTML = `
+                <div class="question-container active">
+                    <div class="situation">${q.situation}</div>
+                    <div class="options">
+                        ${optionsHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkAnswer(isCorrect) {
+            const modal = document.getElementById('feedback-modal');
+            const feedbackText = document.getElementById('feedback-text');
+
+            if (isCorrect) {
+                score += 15;
+                document.getElementById('score-display').innerText = `Puntos: ${score}`;
+                feedbackText.innerHTML = "¡Excelente decisión! 😄✅<br><span style='font-size:1.1rem; color:var(--secondary);'>Sumas 15 puntos.</span>";
+                feedbackText.style.color = "var(--success)";
+            } else {
+                const randomMsg = failMessages[Math.floor(Math.random() * failMessages.length)];
+                feedbackText.innerHTML = `${randomMsg}<br><span style='font-size:1.1rem; color:var(--secondary);'>No sumas puntos.</span>`;
+                feedbackText.style.color = "var(--danger)";
+            }
+
+            modal.classList.add('show');
+        }
+
+        function nextQuestion() {
+            document.getElementById('feedback-modal').classList.remove('show');
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').classList.remove('active');
+            document.getElementById('end-screen').classList.add('active');
+            
+            const endContent = document.getElementById('end-content');
+            const percentage = Math.round((score / maxScore) * 100);
+
+            if (score >= passScore) {
+                endContent.innerHTML = `
+                    <div class="result-title">🎉🥳🎈 ¡ERES UN MASTER! 🎈🥳🎉</div>
+                    <div class="result-score" style="color: var(--success);">Obtuviste ${score} de ${maxScore} puntos (${percentage}%)</div>
+                    <p style="font-size: 1.2rem;">Tu supervisor está impresionado. Tienes una excelente inteligencia emocional y resolución de conflictos. ¡Estás listo para liderar tu propio equipo!</p>
+                `;
+            } else {
+                endContent.innerHTML = `
+                    <div class="result-title">😬 ¡Necesitas Capacitación! 📉</div>
+                    <div class="result-score" style="color: var(--danger);">Obtuviste ${score} de ${maxScore} puntos (${percentage}%)</div>
+                    <p style="font-size: 1.2rem;">Te salvaste del despido por poco. Hay que mejorar esos nervios y la empatía. ¡Repasa el manual y vuelve a intentarlo para no perder más clientes!</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
